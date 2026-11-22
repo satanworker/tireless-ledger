@@ -1,0 +1,10 @@
+{
+ "docId": "9GacJ9TA1pWdnLCf28T8P4ttZbc",
+ "branch": "main",
+ "path": "tasks/🌙-wipe-r2-and-re-sync-after-fts-compact-poison.md",
+ "commit": "45cf4fd5eb0a34655684149c87a35ae70d1a3ee4",
+ "heads": [
+  "2050668fbf9d6cbbf0afd4d4f14a70472505cf8dfa08be3e5ff740da8b80f718"
+ ],
+ "replayVersion": 1
+}
