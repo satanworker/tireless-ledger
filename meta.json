@@ -1,0 +1,10 @@
+{
+ "docId": "3VZoESVDoHADutVyxbVoudq4MyjN",
+ "branch": "main",
+ "path": "cmd/tireless/skill/SKILL.md",
+ "commit": "45cf4fd5eb0a34655684149c87a35ae70d1a3ee4",
+ "heads": [
+  "a8c3de8c73ec0574c35935b868b72d54b9a17b8983f48189498eb77cf9751c28"
+ ],
+ "replayVersion": 1
+}
