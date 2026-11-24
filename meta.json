@@ -1,0 +1,10 @@
+{
+ "docId": "2ZQDh18egiZ6c75kskGKzu6Jq5Ux",
+ "branch": "main",
+ "path": "docker/lance/requirements.txt",
+ "commit": "45cf4fd5eb0a34655684149c87a35ae70d1a3ee4",
+ "heads": [
+  "e21def9a3877636c791f36aad4e75f5dab1039d4b117f42b2448aff6ac9f2762"
+ ],
+ "replayVersion": 1
+}
