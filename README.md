@@ -44,7 +44,7 @@ tireless init valantis=100.97.80.65   # several stores: personal=100.127.82.49 v
 tireless query "staking discount"
 ```
 
-With Home Manager, import `tireless-ledger.homeManagerModules.default` and set `programs.tireless = { enable = true; stores.valantis = "100.97.80.65"; };`. `package` replaces the binary (grok-box uses an ssh wrapper).
+With Home Manager, import `tireless-ledger.homeManagerModules.default` and set `programs.tireless = { enable = true; stores.valantis = "100.97.80.65"; };`. `package` replaces the binary (grok-box uses an ssh wrapper). `readOnly = [ "valantis" ];` marks stores this machine only searches: their line in `~/.config/tireless/stores` ends in `ro`, and `sync`/`watch` refuse to write to them.
 
 | Command | Does |
 |---|---|

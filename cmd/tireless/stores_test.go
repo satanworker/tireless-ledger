@@ -1,10 +1,15 @@
 package main
 
 import (
+	"net/http"
+	"net/http/httptest"
+
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/earendil-works/pi-memoryd/cmd/tireless/index"
 )
 
 func TestStoreLinesRoundTrip(t *testing.T) {
@@ -21,8 +26,8 @@ func TestStoreLinesRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []store{
-		{"personal", "http://100.127.82.49:8090", "http://100.127.82.49:8091"},
-		{"valantis", "http://100.97.80.65:8090", "http://100.97.80.65:8091"},
+		{"personal", "http://100.127.82.49:8090", "http://100.127.82.49:8091", false},
+		{"valantis", "http://100.97.80.65:8090", "http://100.97.80.65:8091", false},
 	}
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Fatalf("got %+v", got)
@@ -66,5 +71,28 @@ func TestInterleaveByRank(t *testing.T) {
 	}
 	if n := len(interleave(rs, 2)); n != 2 {
 		t.Fatalf("limit 2 gave %d", n)
+	}
+}
+
+// A store marked ro loads as read-only, its client refuses to ingest without
+// touching the network, and any fourth field other than ro is rejected.
+func TestReadOnlyStore(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "stores")
+	os.WriteFile(path, []byte("personal http://p:8090 http://p:8091\nvalantis http://v:8090 http://v:8091 ro\n"), 0o644)
+	got, err := loadStores(path)
+	if err != nil || len(got) != 2 || got[0].readOnly || !got[1].readOnly {
+		t.Fatalf("got %+v, %v", got, err)
+	}
+	hits := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { hits++ }))
+	defer srv.Close()
+	c := index.NewClient(srv.URL, srv.URL, "h")
+	c.ReadOnly = true
+	if _, err := c.Ingest([]index.Turn{{ID: "x", Text: "hi"}}); err == nil || hits != 0 {
+		t.Fatalf("read-only ingest: err=%v, %d requests", err, hits)
+	}
+	os.WriteFile(path, []byte("valantis http://v:8090 http://v:8091 rw\n"), 0o644)
+	if _, err := loadStores(path); err == nil {
+		t.Fatal("fourth field other than ro accepted")
 	}
 }

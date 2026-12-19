@@ -99,7 +99,11 @@ func main() {
 	switch cmd {
 	case "stores":
 		for _, s := range stores {
-			fmt.Println(join(or(s.name, "(default)"), s.server, s.embed))
+			ro := ""
+			if s.readOnly {
+				ro = "ro"
+			}
+			fmt.Println(join(or(s.name, "(default)"), s.server, s.embed, ro))
 		}
 	case "sync", "watch":
 		sf := flag.NewFlagSet(cmd, flag.ExitOnError)
@@ -119,8 +123,12 @@ func main() {
 		if err != nil {
 			die(err)
 		}
+		if target[0].readOnly {
+			die(fmt.Errorf("store %s is read-only from this machine: %s refuses to write to it", target[0].name, cmd))
+		}
 		cli := index.NewClient(target[0].server, target[0].embed, *host)
 		cli.DryRun = *dry
+		cli.ReadOnly = target[0].readOnly
 		opts := index.SyncOpts{PiRoot: *pi, CodexRoot: *codex, OmpRoot: *omp, Host: *host, Cursor: cur, Client: cli, Poll: *poll, Limit: *limit}
 		if cmd == "watch" {
 			if err := opts.Watch(); err != nil {

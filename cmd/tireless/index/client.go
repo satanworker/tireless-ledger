@@ -37,6 +37,7 @@ type Client struct {
 	HTTP     *http.Client
 	Host     string
 	DryRun   bool
+	ReadOnly bool // Ingest refuses: this machine only searches the store
 }
 
 func NewClient(server, embed, host string) *Client {
@@ -124,6 +125,9 @@ type IngestResp struct {
 
 func (c *Client) Ingest(turns []Turn) (IngestResp, error) {
 	var zero IngestResp
+	if c.ReadOnly {
+		return zero, fmt.Errorf("%s is read-only from this machine: refusing to write", c.Server)
+	}
 	if len(turns) == 0 || c.DryRun {
 		zero.Accepted = len(turns)
 		return zero, nil

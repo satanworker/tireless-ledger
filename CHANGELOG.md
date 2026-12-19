@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Read-only stores (2026-12-19)
+
+- A stores line can end in `ro` (Home Manager: `programs.tireless.readOnly`). The CLI
+  only searches such a store: `sync`/`watch` and `Client.Ingest` refuse to write to it.
+  Our machines mark the Valantis store read-only, since its server accepts ingest
+  from any tailnet device.
+
 ### Filtered recall and read-only local ingest (2026-11-20)
 
 - Hybrid queries run the vector and the text search separately and fuse them in Go

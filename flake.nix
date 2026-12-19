@@ -93,11 +93,18 @@
               example = { personal = "100.127.82.49"; valantis = "100.97.80.65"; };
               description = "Store name -> host; the server is host:8090 and its embedder host:8091.";
             };
+            readOnly = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [ ];
+              example = [ "valantis" ];
+              description = "Stores this machine only searches: `sync` and `watch` refuse to write to them.";
+            };
           };
           config = lib.mkIf cfg.enable {
             home.packages = [ cfg.package ];
             xdg.configFile."tireless/stores" = lib.mkIf (cfg.stores != { }) {
-              text = lib.concatStrings (lib.mapAttrsToList (name: host: "${name} http://${host}:8090 http://${host}:8091\n") cfg.stores);
+              text = lib.concatStrings (lib.mapAttrsToList (name: host:
+                "${name} http://${host}:8090 http://${host}:8091${lib.optionalString (lib.elem name cfg.readOnly) " ro"}\n") cfg.stores);
             };
             home.file.".agents/skills/tireless-recall".source = ./cmd/tireless/skill;
             home.file.".claude/skills/tireless-recall".source = ./cmd/tireless/skill;

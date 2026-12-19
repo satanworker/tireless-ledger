@@ -22,7 +22,11 @@ import (
 var skillFS embed.FS
 
 // store is one pi-memoryd deployment and the embedder whose model built its index.
-type store struct{ name, server, embed string }
+// A readOnly store is only searched: this machine never writes to it.
+type store struct {
+	name, server, embed string
+	readOnly            bool
+}
 
 func storesPath() string {
 	if d := os.Getenv("XDG_CONFIG_HOME"); d != "" {
@@ -31,7 +35,7 @@ func storesPath() string {
 	return filepath.Join(home(), ".config", "tireless", "stores")
 }
 
-// loadStores reads "name server embed" lines; a missing file means no stores.
+// loadStores reads "name server embed [ro]" lines; a missing file means no stores.
 func loadStores(path string) ([]store, error) {
 	b, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) {
@@ -46,10 +50,10 @@ func loadStores(path string) ([]store, error) {
 		if len(f) == 0 || strings.HasPrefix(f[0], "#") {
 			continue
 		}
-		if len(f) != 3 {
-			return nil, fmt.Errorf("%s:%d: want \"name server embed\"", path, i+1)
+		if len(f) != 3 && (len(f) != 4 || f[3] != "ro") {
+			return nil, fmt.Errorf("%s:%d: want \"name server embed [ro]\"", path, i+1)
 		}
-		out = append(out, store{f[0], f[1], f[2]})
+		out = append(out, store{f[0], f[1], f[2], len(f) == 4})
 	}
 	return out, nil
 }
@@ -135,7 +139,9 @@ func fanOut(stores []store, key string, call func(*index.Client) (json.RawMessag
 		go func() {
 			defer wg.Done()
 			out[i].st = s
-			raw, err := call(index.NewClient(s.server, s.embed, ""))
+			c := index.NewClient(s.server, s.embed, "")
+			c.ReadOnly = s.readOnly
+			raw, err := call(c)
 			if err != nil {
 				out[i].err = err
 				return
