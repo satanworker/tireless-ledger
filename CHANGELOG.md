@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### pi-memoryd links with lld (2026-12-20)
+
+- The Nix build of pi-memoryd links with lld instead of GNU ld. GNU ld needed more than
+  2 GB to link the Lance library and pushed a 7.5 GB host into swap until it froze; lld
+  links it in about 10 s at about 1.2 GB.
+
 ### Read-only stores (2026-12-19)
 
 - A stores line can end in `ro` (Home Manager: `programs.tireless.readOnly`). The CLI

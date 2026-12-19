@@ -58,7 +58,10 @@
           # Vendoring keeps only Go packages; the header stays in the patched source.
           env.CGO_CFLAGS = "-I${lancedbGo}/include";
           env.CGO_LDFLAGS = "${lanceLib} -lm -ldl -lpthread";
-          ldflags = [ "-s" "-w" ];
+          # GNU ld needs >2 GB (and swaps a 7.5 GB host to a halt) on Lance's 3,360-object
+          # archive; lld links it in ~10 s at ~1.2 GB.
+          nativeBuildInputs = [ pkgs.lld ];
+          ldflags = [ "-s" "-w" "-extldflags=-fuse-ld=lld" ];
           # Lance's tests need S3 or large fixtures; `go test` with CGO_ENABLED=0 covers the rest.
           doCheck = false;
           meta.mainProgram = "pi-memoryd";
